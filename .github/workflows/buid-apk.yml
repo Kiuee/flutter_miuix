@@ -37,8 +37,17 @@ jobs:
       - name: Upgrade AGP to 9.1.1
         working-directory: example/android
         run: |
-          # 将 com.android.application 的版本从 9.0.1 替换为 9.1.1
-          sed -i 's/id "com.android.application" version "9.0.1"/id "com.android.application" version "9.1.1"/' settings.gradle
+          # 查找包含 AGP 版本号（9.0.1）的文件
+          AGP_FILES=$(grep -rl "9.0.1" . --include="*.gradle" --include="*.kts" --include="*.toml" 2>/dev/null)
+          echo "Found AGP version in: $AGP_FILES"
+          
+          # 对找到的每个文件执行版本号替换（9.0.1 -> 9.1.1）
+          echo "$AGP_FILES" | while read -r file; do
+            if [ -n "$file" ]; then
+              echo "Updating $file..."
+              sed -i 's/9\.0\.1/9.1.1/g' "$file"
+            fi
+          done
 
       - name: Build Release APK
         working-directory: example
