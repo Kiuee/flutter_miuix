@@ -56,46 +56,14 @@ jobs:
             fi
           done
 
-      - name: Configure Maven Central mirror (Google)
+      - name: Replace mavenCentral with Google mirror in settings.gradle.kts
+        working-directory: example/android
         run: |
-          mkdir -p "$HOME/.gradle/init.d"
-          cat << 'EOF' > "$HOME/.gradle/init.d/mirrors.gradle"
-          def mirrorUrl = "https://maven-central.storage-download.googleapis.com/maven2/"
-
-          beforeSettings { settings ->
-              settings.pluginManagement {
-                  repositories {
-                      maven {
-                          url = mirrorUrl
-                      }
-                  }
-              }
-              settings.dependencyResolutionManagement {
-                  repositories {
-                      maven {
-                          url = mirrorUrl
-                      }
-                  }
-              }
-          }
-
-          allprojects {
-              buildscript {
-                  repositories {
-                      maven {
-                          url = mirrorUrl
-                      }
-                  }
-              }
-              repositories {
-                  maven {
-                      url = mirrorUrl
-                  }
-              }
-          }
-          EOF
-          echo "--- mirrors.gradle ---"
-          cat "$HOME/.gradle/init.d/mirrors.gradle"
+          echo "--- before ---"
+          grep -n "mavenCentral\|gradlePluginPortal\|google()" settings.gradle.kts || true
+          sed -i 's|mavenCentral()|maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }|g' settings.gradle.kts
+          echo "--- after ---"
+          cat settings.gradle.kts
 
       - name: Build Release APK
         working-directory: example
