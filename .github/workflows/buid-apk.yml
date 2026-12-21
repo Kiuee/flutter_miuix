@@ -3,7 +3,7 @@ name: Build Flutter APK
 on:
   push:
     branches: [ main, master ]
-  workflow_dispatch: # 支持在 Actions 页面手动触发
+  workflow_dispatch:
 
 jobs:
   build-apk:
@@ -23,13 +23,16 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
-          # 如需锁定版本，取消下面一行的注释并改成你需要的版本
-          # flutter-version: '3.50.3'
           cache: true
 
       - name: Install dependencies (example app)
         working-directory: example
         run: flutter pub get
+
+      - name: Upgrade Gradle wrapper to 9.3.1
+        working-directory: example/android
+        run: |
+          sed -i 's|gradle-.*-all.zip|gradle-9.3.1-all.zip|' gradle/wrapper/gradle-wrapper.properties
 
       - name: Build Release APK
         working-directory: example
