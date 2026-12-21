@@ -3,30 +3,41 @@ name: Build Flutter APK
 on:
   push:
     branches: [ main, master ]
-  workflow_dispatch: # 允许手动触发构建
+  workflow_dispatch: # 支持在 Actions 页面手动触发
 
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
-          # 如果需要特定版本，可以取消注释下面一行
-          # flutter-version: '3.12.2' 
+          # 如需锁定版本，取消下面一行的注释并改成你需要的版本
+          # flutter-version: '3.50.3'
+          cache: true
 
-      - name: Install dependencies
+      - name: Install dependencies (example app)
+        working-directory: example
         run: flutter pub get
 
       - name: Build Release APK
+        working-directory: example
         run: flutter build apk --release
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: flutter-miuix-demo-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: example/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
