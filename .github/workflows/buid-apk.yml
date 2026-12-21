@@ -48,27 +48,61 @@ jobs:
         working-directory: example/android
         run: |
           AGP_FILES=$(grep -rl "9.0.1" . --include="*.gradle" --include="*.kts" --include="*.toml" 2>/dev/null)
+          echo "Found AGP version in: $AGP_FILES"
           echo "$AGP_FILES" | while read -r file; do
             if [ -n "$file" ]; then
+              echo "Updating $file..."
               sed -i 's/9\.0\.1/9.1.1/g' "$file"
             fi
           done
 
       - name: Configure Maven Central mirror (Google)
-        working-directory: example/android
         run: |
-          cat << 'EOF' > /home/runner/.gradle/init.d/mirrors.gradle
+          mkdir -p "$HOME/.gradle/init.d"
+          cat << 'EOF' > "$HOME/.gradle/init.d/mirrors.gradle"
+          def mirrorUrl = "https://maven-central.storage-download.googleapis.com/maven2/"
+
+          beforeSettings { settings ->
+              settings.pluginManagement {
+                  repositories {
+                      maven {
+                          url = mirrorUrl
+                      }
+                  }
+              }
+              settings.dependencyResolutionManagement {
+                  repositories {
+                      maven {
+                          url = mirrorUrl
+                      }
+                  }
+              }
+          }
+
           allprojects {
+              buildscript {
+                  repositories {
+                      maven {
+                          url = mirrorUrl
+                      }
+                  }
+              }
               repositories {
                   maven {
-                      url = uri("https://maven-central.storage-download.googleapis.com/maven2/")
+                      url = mirrorUrl
                   }
               }
           }
           EOF
+          echo "--- mirrors.gradle ---"
+          cat "$HOME/.gradle/init.d/mirrors.gradle"
 
       - name: Build Release APK
         working-directory: example
+        env:
+          GRADLE_OPTS: >-
+            -Dorg.gradle.internal.repository.max.retries=6
+            -Dorg.gradle.internal.repository.initial.backoff=5000
         run: flutter build apk --release
 
       - name: Upload APK Artifact
