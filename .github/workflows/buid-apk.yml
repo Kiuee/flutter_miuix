@@ -25,6 +25,16 @@ jobs:
           channel: 'stable'
           cache: true
 
+      - name: Cache Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+
       - name: Install dependencies (example app)
         working-directory: example
         run: flutter pub get
@@ -37,17 +47,25 @@ jobs:
       - name: Upgrade AGP to 9.1.1
         working-directory: example/android
         run: |
-          # 查找包含 AGP 版本号（9.0.1）的文件
           AGP_FILES=$(grep -rl "9.0.1" . --include="*.gradle" --include="*.kts" --include="*.toml" 2>/dev/null)
-          echo "Found AGP version in: $AGP_FILES"
-          
-          # 对找到的每个文件执行版本号替换（9.0.1 -> 9.1.1）
           echo "$AGP_FILES" | while read -r file; do
             if [ -n "$file" ]; then
-              echo "Updating $file..."
               sed -i 's/9\.0\.1/9.1.1/g' "$file"
             fi
           done
+
+      - name: Configure Maven Central mirror (Google)
+        working-directory: example/android
+        run: |
+          cat << 'EOF' > /home/runner/.gradle/init.d/mirrors.gradle
+          allprojects {
+              repositories {
+                  maven {
+                      url = uri("https://maven-central.storage-download.googleapis.com/maven2/")
+                  }
+              }
+          }
+          EOF
 
       - name: Build Release APK
         working-directory: example
