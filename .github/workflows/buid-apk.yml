@@ -81,14 +81,14 @@ jobs:
           name: flutter-miuix-demo-apk
           path: example/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
-- name: Publish Release
-  if: success()
-  uses: ncipollo/release-action@v1
-  with:
-    tag: "build-${{ github.run_number }}"
-    name: "CI Build #${{ github.run_number }}"
-    body: "Automated APK build from commit `${{ github.sha }}`."
-    artifacts: example/build/app/outputs/flutter-apk/app-release.apk
-    allowUpdates: true
-    replacesArtifacts: true
-    token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish Release
+        if: success()
+        uses: ncipollo/release-action@v1
+        with:
+          tag: "build-${{ github.run_number }}"
+          name: "CI Build #${{ github.run_number }}"
+          body: "Automated APK build from commit `${{ github.sha }}`."
+          artifacts: example/build/app/outputs/flutter-apk/app-release.apk
+          allowUpdates: true
+          replacesArtifacts: true
+          token: ${{ secrets.GITHUB_TOKEN }}
