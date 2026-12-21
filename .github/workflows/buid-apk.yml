@@ -34,6 +34,12 @@ jobs:
         run: |
           sed -i 's|gradle-.*-all.zip|gradle-9.3.1-all.zip|' gradle/wrapper/gradle-wrapper.properties
 
+      - name: Upgrade AGP to 9.1.1
+        working-directory: example/android
+        run: |
+          # 将 com.android.application 的版本从 9.0.1 替换为 9.1.1
+          sed -i 's/id "com.android.application" version "9.0.1"/id "com.android.application" version "9.1.1"/' settings.gradle
+
       - name: Build Release APK
         working-directory: example
         run: flutter build apk --release
